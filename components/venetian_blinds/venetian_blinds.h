@@ -42,6 +42,9 @@ private:
   uint32_t target_tilt_{0};
   int exact_position_{0};
   int exact_tilt_{0};
+  // true while only the slats are moving (tilt call): overshoot past the tilt
+  // boundary must not change the position
+  bool tilt_only_{false};
 
   void stop_prev_trigger_();
   bool is_at_target_() const;

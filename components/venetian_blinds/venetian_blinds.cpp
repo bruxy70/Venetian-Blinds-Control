@@ -75,6 +75,7 @@ void VenetianBlinds::control(const CoverCall &call) {
       }
 
       this->target_position_ = requested_position * operation_duration;
+      this->tilt_only_ = false;
       this->start_direction_(operation);
     }
   }
@@ -85,6 +86,7 @@ void VenetianBlinds::control(const CoverCall &call) {
                                                    : COVER_OPERATION_OPENING;
       this->target_position_ = this->exact_position_;
       this->target_tilt_ = requested_tilt * this->tilt_duration;
+      this->tilt_only_ = true;
       this->start_direction_(operation);
     }
   }
@@ -206,7 +208,7 @@ void VenetianBlinds::recompute_position_() {
   this->exact_tilt_ += direction * cover_moving_time;
   const int tilt_overflow = direction * (this->exact_tilt_ - tilt_boundary);
   this->exact_tilt_ = clamp(this->exact_tilt_, 0, (int)this->tilt_duration);
-  if (tilt_overflow > 0) {
+  if (tilt_overflow > 0 && !this->tilt_only_) {
     this->exact_position_ += direction * tilt_overflow;
     this->exact_position_ = clamp(this->exact_position_, 0, action_duration);
   }
